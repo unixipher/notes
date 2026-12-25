@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Notes</title>
-<meta name="description" content="A private notebook. Your notes stay in your browser, locked for your account.">
+<title>Notes: a private notebook in your browser</title>
+<meta name="description" content="A free, private notebook with checklists, highlighters and PDF download. Your notes stay in your browser, locked for your account. By SixSeven Labs.">
 <meta name="theme-color" content="#edf1f2">
 <!-- Before anything is drawn, so a dark page never starts white -->
 <script>document.documentElement.dataset.theme = localStorage.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); if (parent !== window) document.documentElement.classList.add("in-call");</script>
 <!-- The login comes together with the page too. At the side of a call, Alap has it already. -->
 <script>if (parent === window && location.protocol === "https:") for (const [as, href] of [["fetch", "/settings.json"], ["script", "https://clerk.sixsevenlabs.in/npm/@clerk/clerk-js@6/dist/clerk.browser.js"]]) document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as, href, crossOrigin: "anonymous" }));</script>
+<link rel="canonical" href="https://notes.sixsevenlabs.in/">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <!-- The letters come together with the page, and not after it -->
 <link rel="preload" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
