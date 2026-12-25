@@ -1,0 +1,27 @@
+{
+  "name": "notes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vite build && playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/annie-use-your-telescope": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-code-block": "^3.35.3",
+    "@tiptap/extension-highlight": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}

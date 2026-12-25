@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Notes</title>
+<meta name="description" content="A private notebook. Your notes stay in your browser, locked for your account.">
+<meta name="theme-color" content="#edf1f2">
+<!-- Before anything is drawn, so a dark page never starts white -->
+<script>document.documentElement.dataset.theme = localStorage.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); if (parent !== window) document.documentElement.classList.add("in-call");</script>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Notes by SixSeven Labs">
+<meta property="og:description" content="A private notebook, also at the side of your calls in Alap.">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body data-page="loading" data-view="list">
+
+<svg id="icons" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-checks" viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M13 7h8M13 17h8M4.8 7l.9.9 1.6-1.7"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20.5h16"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V6M6 6.5l.8 12.6a2 2 0 0 0 2 1.9h6.4a2 2 0 0 0 2-1.9L18 6.5M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14A8.5 8.5 0 1 1 10 3.5a7 7 0 0 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-marker" viewBox="0 0 24 24"><path d="m9 15-2-2 9-9 4 4-9 9ZM7 13l-2.5 5L9 15M3 21h18"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+  <symbol id="i-google" viewBox="0 0 24 24"><g stroke="none"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.09a6.6 6.6 0 0 1 0-4.19V7.07H2.18a11 11 0 0 0 0 9.86l3.66-2.84Z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38Z"/></g></symbol>
+</svg>
+
+<main id="loading" aria-busy="true" aria-label="Loading">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="disk" cx="32" cy="32" r="32"/><path class="arch" pathLength="100" d="M22.5 33a9.5 9.5 0 0 1 19 0v11.5"/><path class="stem" d="M22.5 21v23.5"/></svg>
+</main>
+
+<main id="login">
+  <img src="/icon.svg" alt="" width="72" height="72">
+  <h1>Write it down, <br><em>only for you.</em></h1>
+  <p class="lead">A private notebook. Open it here, or at the side of your calls in Alap.</p>
+  <button class="circle huge" id="google" aria-label="Continue with Google"><svg><use href="#i-google"/></svg></button>
+  <span class="quiet">Continue with Google</span>
+  <p class="locked"><svg aria-hidden="true"><use href="#i-lock"/></svg>Your notes stay in this browser, and only your account can open them.</p>
+  <p class="message" id="login-problem" role="alert"></p>
+  <a href="https://alap.sixsevenlabs.in/privacy">Privacy policy</a>
+</main>
+
+<div id="app">
+  <nav id="side" aria-label="Your notes">
+    <div class="row">
+      <h1 id="side-title">Notes</h1>
+      <button class="circle small" id="theme" aria-label="Dark mode"><svg><use href="#i-moon"/></svg></button>
+      <button class="circle small" id="logout" aria-label="Log out" title="Log out" hidden><svg><use href="#i-out"/></svg></button>
+      <button class="circle small main" id="new" aria-label="New note" title="New note"><svg><use href="#i-plus"/></svg></button>
+      <button class="circle small for-call" data-close aria-label="Close the notes"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <input class="pill" id="find" type="search" aria-label="Search your notes" placeholder="Search" autocomplete="off" spellcheck="false">
+    <div id="list"></div>
+    <p class="quiet" id="nothing" role="status" hidden></p>
+  </nav>
+
+  <main id="page" aria-label="Note">
+    <div id="tools" role="toolbar" aria-label="Format and more">
+      <button class="circle small" id="back" aria-label="All notes" title="All notes"><svg><use href="#i-back"/></svg></button>
+      <button class="circle small" id="format" aria-label="Format" title="Format" aria-expanded="false" aria-controls="styles"><b>Aa</b></button>
+      <button class="circle small" id="checks" aria-label="Checklist" title="Checklist"><svg><use href="#i-checks"/></svg></button>
+      <button class="circle small" id="save" aria-label="Download as PDF" title="Download as PDF"><svg><use href="#i-save"/></svg></button>
+      <button class="circle small" id="delete" aria-label="Delete this note" title="Delete this note"><svg><use href="#i-delete"/></svg></button>
+      <button class="circle small for-call" data-close aria-label="Close the notes" title="Close the notes"><svg><use href="#i-close"/></svg></button>
+
+      <div id="styles" role="dialog" aria-label="Format" hidden>
+        <div id="marks">
+          <button class="circle" data-mark="bold" aria-label="Bold" title="Bold"><b>B</b></button>
+          <button class="circle" data-mark="italic" aria-label="Italic" title="Italic"><i>I</i></button>
+          <button class="circle" data-mark="underline" aria-label="Underline" title="Underline"><u>U</u></button>
+          <button class="circle" data-mark="strike" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
+          <span class="line"></span>
+          <button class="circle" id="mark" aria-label="Highlight" title="Highlight"><svg><use href="#i-marker"/></svg></button>
+          <button class="circle" id="color" aria-label="Highlight color" title="Highlight color" aria-expanded="false" aria-controls="colors"><span class="dot"></span></button>
+        </div>
+        <div id="colors" role="group" aria-label="Highlight color" hidden></div>
+        <ul id="kinds" role="listbox" aria-label="Style of the line" tabindex="0">
+          <li role="option" id="k-title" data-style="title"><span>Title</span></li>
+          <li role="option" id="k-heading" data-style="heading"><span>Heading</span></li>
+          <li role="option" id="k-subheading" data-style="subheading"><span>Subheading</span></li>
+          <li role="option" id="k-body" data-style="body"><span>Body</span></li>
+          <li role="option" id="k-mono" data-style="mono"><span>Monostyled</span></li>
+          <li role="option" id="k-bullets" data-style="bullets"><span>• Bulleted List</span></li>
+          <li role="option" id="k-dashes" data-style="dashes"><span>– Dashed List</span></li>
+          <li role="option" id="k-numbers" data-style="numbers"><span>1. Numbered List</span></li>
+          <li role="option" id="k-quote" data-style="quote"><span>Block Quote</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="paper">
+      <p class="quiet" id="date"></p>
+      <div id="editor"></div>
+    </div>
+
+    <div id="foot">
+      <p class="quiet" id="state"></p>
+      <label id="over" hidden>The call is over. Download as PDF <button class="circle small main" id="save-too" aria-label="Download these notes"><svg><use href="#i-save"/></svg></button></label>
+      <div id="ask" role="group" aria-label="Delete this note for good?" hidden><span>Delete for good?</span>
+        <button class="circle small" id="keep" aria-label="Keep it"><svg><use href="#i-close"/></svg></button>
+        <button class="circle small stop" id="gone" aria-label="Delete it for good"><svg><use href="#i-check"/></svg></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<template id="note">
+  <li><button><strong></strong><span class="quiet"><time></time> <span></span></span></button></li>
+</template>
+</body>
+</html>
