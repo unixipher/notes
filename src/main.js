@@ -22,6 +22,16 @@ let note = null; // the one on the page: { id, doc, title, text, made, changed, 
 let call = null; // the call that goes on beside us
 let alap = null; // tells Alap something
 
+// The page comes only when its letters are here, so nothing jumps. The logo moves until then. On slow internet we do
+// not wait for ever: then the letters change when they come. `text` is for letters that need a font of their own.
+const LONGEST = 3000;
+const enough = new Promise((done) => setTimeout(done, LONGEST));
+const loadFont = (font, text) => document.fonts.load(`1rem "${font}"`, text).catch((error) => console.warn(error));
+const lettersFor = (text) => Promise.race([enough, Promise.all([
+  loadFont("DM Sans Variable"), loadFont("Annie Use Your Telescope"), text && loadFont("Kalam", text),
+])]);
+lettersFor();
+
 function show(page) {
   document.body.dataset.page = page;
 }
@@ -351,6 +361,7 @@ async function besideCall(message) {
   store.start(message.account ?? null);
   drawTheme(message.theme);
   notes = await store.list().catch((error) => (console.warn(error), []));
+  await lettersFor(notes.map(({ text }) => text).join(""));
   const old = notes.find((one) => one.call?.room === call.room && Date.now() - one.call.at < HALF_DAY);
   show("app");
   open(old ?? fresh());
@@ -390,6 +401,7 @@ function hear({ origin, source, data }) {
 
 async function begin() {
   await load();
+  await lettersFor(notes.map(({ text }) => text).join(""));
   show("app");
   if (isWide.matches) open(notes[0] ?? fresh());
   else view("list");
@@ -398,8 +410,9 @@ isWide.onchange = () => {
   if (isWide.matches && document.body.dataset.page === "app" && !note) open(notes[0] ?? fresh(), false);
 };
 
-function fail(error) {
+async function fail(error) {
   console.error(error);
+  await lettersFor();
   show("login");
   $("login-problem").textContent = error.constructor === Error ? error.message : "Something went wrong. Please load this page again.";
 }
@@ -429,7 +442,10 @@ if (inCall) {
     editor = null;
     $("find").value = "";
     $("logout").hidden = !user;
-    if (!user) return show("login");
+    if (!user) {
+      await lettersFor();
+      return show("login");
+    }
     show("loading");
     await store.openWith(await account.noteKey());
     await begin();

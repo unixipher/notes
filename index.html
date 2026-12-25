@@ -9,8 +9,19 @@
 <!-- Before anything is drawn, so a dark page never starts white -->
 <script>document.documentElement.dataset.theme = localStorage.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); if (parent !== window) document.documentElement.classList.add("in-call");</script>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<!-- The letters come together with the page, and not after it -->
+<link rel="preload" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/node_modules/@fontsource/annie-use-your-telescope/files/annie-use-your-telescope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://notes.sixsevenlabs.in/">
+<meta property="og:site_name" content="SixSeven Labs">
 <meta property="og:title" content="Notes by SixSeven Labs">
 <meta property="og:description" content="A private notebook, also at the side of your calls in Alap.">
+<meta property="og:image" content="https://notes.sixsevenlabs.in/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A handwritten note in the Notes app">
+<meta name="twitter:card" content="summary_large_image">
 <script type="module" src="/src/main.js"></script>
 </head>
 <body data-page="loading" data-view="list">
