@@ -24,7 +24,7 @@ let alap = null; // tells Alap something
 
 // The page comes only when its letters are here, so nothing jumps. The logo moves until then. On slow internet we do
 // not wait for ever: then the letters change when they come. `text` is for letters that need a font of their own.
-const LONGEST = 3000;
+const LONGEST = 1500;
 const enough = new Promise((done) => setTimeout(done, LONGEST));
 const loadFont = (font, text) => document.fonts.load(`1rem "${font}"`, text).catch((error) => console.warn(error));
 const lettersFor = (text) => Promise.race([enough, Promise.all([
