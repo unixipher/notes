@@ -207,7 +207,7 @@ test("at the side of a call, and the same note later on its own page", async ({ 
   await alap.keyboard.type("Ask about the budget");
   await alap.evaluate(() => tell({ type: "names", names: ["Ravi Das", "Mina Roy"] }));
   await expect(notes.locator("#date")).toContainText("Call with Ravi Das and Mina Roy");
-  await expect.poll(() => alap.evaluate(() => heard.at(-1))).toEqual({ type: "written", yes: true });
+  await expect.poll(() => alap.evaluate(() => heard.at(-1))).toEqual({ type: "written", unsaved: false });
   await alap.evaluate(() => tell({ type: "over" }));
   await expect(button(notes, "Download these notes")).toBeVisible();
   await button(notes, "Close the notes").click();
@@ -228,6 +228,17 @@ test("at the side of a call, and the same note later on its own page", async ({ 
   await words(page).press("ControlOrMeta+End");
   await page.keyboard.type(" today");
   await expect(words(notes)).toHaveText("Ask about the budget today");
+});
+
+test("without a key, Alap hears that the notes are not saved", async ({ context }) => {
+  const [alap, notes] = await beside(context);
+  await alap.evaluate(() => tell({ type: "call", room: "abc-defg-hij", names: [], at: Date.now(), account: null }));
+  await words(notes).click();
+  await alap.keyboard.type("Only here");
+  await expect(notes.getByText(/^Not saved in this browser/)).toBeVisible();
+  await expect.poll(() => alap.evaluate(() => heard.at(-1))).toEqual({ type: "written", unsaved: true });
+  await alap.evaluate(() => tell({ type: "over" }));
+  await expect(button(notes, "Download these notes")).toBeVisible();
 });
 
 test("another website gets nothing, even if it asks like Alap", async ({ context }) => {

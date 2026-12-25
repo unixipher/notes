@@ -166,7 +166,7 @@ function typed() {
   timer = setTimeout(flush, 400);
   drawPage();
   drawList();
-  alap?.({ type: "written", yes: Boolean(note.text) });
+  tellAlap();
 }
 
 function flush() {
@@ -182,6 +182,7 @@ function flush() {
     if (reason) console.warn("Could not save", reason);
     problem = reason ? "Could not save. Download it before you leave." : "";
     drawPage();
+    tellAlap();
   });
   return saving;
 }
@@ -326,7 +327,6 @@ $("gone").onclick = async () => {
   timer = 0;
   const { id } = note;
   notes = notes.filter((one) => one.id !== id);
-  alap?.({ type: "written", yes: false });
   if (!isWide.matches || !notes.length) {
     startNew(false);
     if (!call) view("list");
@@ -337,9 +337,11 @@ $("gone").onclick = async () => {
 
 // ---------- at the side of a call ----------
 //
-// Alap tells us which call it is, and gives us the key for your notes. We tell it only if there is something written.
+// Alap tells us which call it is, and gives us the key for your notes. We tell it only if something could not be saved,
+// because then it must not close the notes when the call ends.
 
 let isOver = false;
+const tellAlap = () => alap?.({ type: "written", unsaved: Boolean(note?.text && (problem || !store.canSave())) });
 const close = () => { flush(); alap?.({ type: "close" }); };
 for (const button of document.querySelectorAll("[data-close]")) button.onclick = close;
 
@@ -352,7 +354,7 @@ async function besideCall(message) {
   const old = notes.find((one) => one.call?.room === call.room && Date.now() - one.call.at < HALF_DAY);
   show("app");
   open(old ?? fresh());
-  alap({ type: "written", yes: Boolean(note.text) });
+  tellAlap();
 }
 
 function hear({ origin, source, data }) {
