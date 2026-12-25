@@ -4,7 +4,7 @@ A private notebook for https://notes.sixsevenlabs.in. It also opens at the side 
 
 - Styles like in Apple Notes: title, heading, subheading, body, monostyled, three kinds of lists, quotes and checklists, and bold, italic, underline, strikethrough and highlights in five colors. Undo works for each note on its own.
 - Every note can be downloaded as a PDF. The page makes it, no server is asked.
-- Notes stay in the browser (IndexedDB), locked with a key for the account. They do not move to another browser or computer. If someone clears the data of the website, they are gone.
+- Notes stay in the browser (IndexedDB), locked with a key for the account. They do not move to another browser or computer by themselves. If someone clears the data of the website, they are gone, unless they have a backup: Alap can save them, locked, in their own Google Drive.
 
 ## Start it
 

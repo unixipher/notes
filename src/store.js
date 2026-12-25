@@ -92,4 +92,26 @@ export async function remove(id) {
   const who = account;
   if (!who) return kept.delete(id);
   await change(who, id, (notes) => notes.delete(id));
+  localStorage[`deleted ${who.owner}`] = JSON.stringify([...new Set([...deleted(), id])]);
+}
+
+// ---------- for the backup of Alap ----------
+
+// The ids of the notes that you deleted, so the backup can forget them too
+export function deleted() {
+  try {
+    return JSON.parse(localStorage[`deleted ${account.owner}`]) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+// Notes from a backup. A newer one that is here stays. Returns how many came.
+export async function bringBack(notes) {
+  const here = new Map((await list()).map((note) => [note.id, note]));
+  const wanted = notes.filter((note) => typeof note?.id === "string" && !(here.get(note.id)?.changed >= note.changed));
+  for (const note of wanted) await save(note);
+  const back = new Set(wanted.map(({ id }) => id));
+  localStorage[`deleted ${account.owner}`] = JSON.stringify(deleted().filter((id) => !back.has(id)));
+  return wanted.length;
 }

@@ -187,6 +187,7 @@ const HOST = `<iframe src="http://localhost:5192" style="width:360px;height:700p
       const use = (info) => ({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: words.encode("alap notes " + info) });
       const key = await crypto.subtle.deriveKey(use("lock"), base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
       const owner = Array.from(new Uint8Array(await crypto.subtle.deriveBits(use("owner"), base, 128)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      window.account = { key, owner };
       tell({ type: "call", room, names: ["Ravi Das"], at: Date.now(), theme: "dark", account: { key, owner } });
     };
   </script>`;
@@ -230,6 +231,31 @@ test("at the side of a call, and the same note later on its own page", async ({ 
   await expect(words(notes)).toHaveText("Ask about the budget today");
 });
 
+test("Alap reads the notes for a backup and brings them back, and a newer one stays", async ({ context }) => {
+  const [alap, notes] = await beside(context);
+  await alap.evaluate((letters) => call(letters), [...keyFor("Asha")]);
+  await words(notes).click();
+  await alap.keyboard.type("Ask about the budget");
+  await saved(alap.frames()[1]).toBe(1);
+  const ask = async (message) => {
+    await alap.evaluate((message) => tell({ ...message, account }), message);
+    await expect.poll(() => alap.evaluate(() => heard.at(-1).type)).toBe("backup");
+    return alap.evaluate(() => heard.pop());
+  };
+  const { notes: [note], gone } = await ask({ type: "read all" });
+  expect(note.text).toContain("Ask about the budget");
+  expect(gone).toEqual([]);
+  const old = { ...note, text: "Old", changed: note.changed - 1000 };
+  expect((await ask({ type: "bring back", notes: [old, { ...note, id: "another" }] })).count).toBe(1);
+  const page = await open(context);
+  await expect(page.locator("#list li", { hasText: "Ask about the budget" })).toHaveCount(2);
+
+  await button(page, "Delete this note").click();
+  await button(page, "Delete it for good").click();
+  await saved(page).toBe(1);
+  expect((await ask({ type: "read all" })).gone).toHaveLength(1);
+});
+
 test("without a key, Alap hears that the notes are not saved", async ({ context }) => {
   const [alap, notes] = await beside(context);
   await alap.evaluate(() => tell({ type: "call", room: "abc-defg-hij", names: [], at: Date.now(), account: null }));
@@ -244,6 +270,7 @@ test("without a key, Alap hears that the notes are not saved", async ({ context 
 test("another website gets nothing, even if it asks like Alap", async ({ context }) => {
   const [page, notes] = await beside(context, "127.0.0.1");
   await page.evaluate(() => tell({ type: "call", room: "abc-defg-hij", names: [], at: Date.now(), account: null }));
+  await page.evaluate(() => tell({ type: "read all", account: { owner: "someone", key: null } }));
   await page.waitForTimeout(500);
   await expect(notes.locator("body")).toHaveAttribute("data-page", "loading");
   expect(await page.evaluate(() => heard)).toEqual([{ type: "ready" }]);

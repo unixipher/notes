@@ -368,10 +368,24 @@ async function besideCall(message) {
   tellAlap();
 }
 
+// Alap makes the backup, and has the key for your notes anyway. For this, it opens us in a frame that nobody sees.
+async function forBackup({ type, account, notes }) {
+  try {
+    if (!account) throw new Error("No key");
+    store.start(account);
+    alap(type === "read all" ? { type: "backup", notes: await store.list(), gone: store.deleted() } : { type: "backup", count: await store.bringBack(notes) });
+  } catch (error) {
+    console.error(error);
+    alap({ type: "backup", problem: true });
+  }
+  store.forget();
+}
+
 function hear({ origin, source, data }) {
   if (source !== parent || !isAlap(origin)) return;
   alap = (message) => parent.postMessage(message, origin);
   if (data.type === "call") besideCall(data);
+  else if (data.type === "read all" || data.type === "bring back") forBackup(data);
   else if (data.type === "theme") drawTheme(data.theme);
   else if (data.type === "focus" && !isPhone) editor?.commands.focus();
   else if (data.type === "names" && call) {
