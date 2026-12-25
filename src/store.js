@@ -68,50 +68,74 @@ async function unlock({ key }, { id, note }) {
 // All notes of this account, the newest first. A note is { id, doc, title, text, made, changed, call }.
 export async function list() {
   const who = account;
-  let found = [...kept.values()];
-  if (who) {
-    const notes = (await database()).transaction("notes").objectStore("notes").index("owner");
-    const locked = await new Promise((done, fail) => {
-      const asked = notes.getAll(who.owner);
-      asked.onsuccess = () => done(asked.result);
-      asked.onerror = () => fail(asked.error);
-    });
-    found = await Promise.all(locked.map((one) => unlock(who, one).catch((error) => console.warn("Could not open a note", error))));
-  }
-  return who === account ? found.filter(Boolean).sort((a, b) => b.changed - a.changed) : [];
+  const found = who ? await notesOf(who) : [...kept.values()];
+  return who === account ? found.sort((a, b) => b.changed - a.changed) : [];
+}
+async function notesOf(who) {
+  const notes = (await database()).transaction("notes").objectStore("notes").index("owner");
+  const locked = await new Promise((done, fail) => {
+    const asked = notes.getAll(who.owner);
+    asked.onsuccess = () => done(asked.result);
+    asked.onerror = () => fail(asked.error);
+  });
+  const found = await Promise.all(locked.map((one) => unlock(who, one).catch((error) => console.warn("Could not open a note", error))));
+  return found.filter(Boolean);
 }
 
-export async function save(note) {
-  const who = account;
+export async function save(note, who = account) {
   if (!who) return kept.set(note.id, note);
   const locked = await lock(who, note);
   await change(who, note.id, (notes) => notes.put({ id: note.id, owner: who.owner, note: locked }));
 }
 
-export async function remove(id) {
-  const who = account;
+export async function remove(id, who = account) {
   if (!who) return kept.delete(id);
   await change(who, id, (notes) => notes.delete(id));
-  localStorage[`deleted ${who.owner}`] = JSON.stringify([...new Set([...deleted(), id])]);
+  setDeleted(who, [...deleted(who), id]);
 }
 
-// ---------- for the backup of Alap ----------
+// ---------- for Alap ----------
+//
+// Alap makes the backup. It also carries notes between the two places where Safari keeps them: one for this app in its
+// own tab, and another for this app in a frame of Alap. `who` is the account that Alap gives us.
 
-// The ids of the notes that you deleted, so the backup can forget them too
-export function deleted() {
+// The ids of the notes that you deleted, so the backup and the other place can forget them too
+function deleted(who) {
   try {
-    return JSON.parse(localStorage[`deleted ${account.owner}`]) ?? [];
+    return JSON.parse(localStorage[`deleted ${who.owner}`]) ?? [];
   } catch {
     return [];
   }
 }
+const setDeleted = (who, ids) => (localStorage[`deleted ${who.owner}`] = JSON.stringify([...new Set(ids)]));
 
-// Notes from a backup. A newer one that is here stays. Returns how many came.
-export async function bringBack(notes) {
-  const here = new Map((await list()).map((note) => [note.id, note]));
+export const everything = async (who) => ({ notes: await notesOf(who), gone: deleted(who) });
+
+// A newer one that is here stays. Returns the ids of those that came.
+async function take(who, notes) {
+  const here = new Map((await notesOf(who)).map((note) => [note.id, note]));
   const wanted = notes.filter((note) => typeof note?.id === "string" && !(here.get(note.id)?.changed >= note.changed));
-  for (const note of wanted) await save(note);
-  const back = new Set(wanted.map(({ id }) => id));
-  localStorage[`deleted ${account.owner}`] = JSON.stringify(deleted().filter((id) => !back.has(id)));
-  return wanted.length;
+  for (const note of wanted) await save(note, who);
+  return wanted.map(({ id }) => id);
 }
+
+// Notes from a backup. They come back even if you deleted them here. Returns how many came.
+export async function bringBack(who, notes) {
+  const back = await take(who, notes);
+  setDeleted(who, deleted(who).filter((id) => !back.includes(id)));
+  show(who, back);
+  return back.length;
+}
+
+// What the other place has. After this, both have the same.
+export async function meet(who, { notes, gone }) {
+  const here = new Set((await notesOf(who)).map(({ id }) => id));
+  const left = gone.filter((id) => here.has(id));
+  for (const id of left) await remove(id, who);
+  setDeleted(who, [...deleted(who), ...gone]);
+  const without = new Set(deleted(who));
+  show(who, [...left, ...await take(who, notes.filter((note) => !without.has(note?.id)))]);
+}
+
+// This page may show them already.
+const show = (who, ids) => who.owner === account?.owner && ids.forEach((id) => tell(id));

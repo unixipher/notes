@@ -368,24 +368,31 @@ async function besideCall(message) {
   tellAlap();
 }
 
-// Alap makes the backup, and has the key for your notes anyway. For this, it opens us in a frame that nobody sees.
-async function forBackup({ type, account, notes }) {
+// Alap makes the backup, and has the key for your notes anyway. It opens us in a frame that nobody sees. In Safari it
+// also opens us in a tab, as a frame there has other notes than a tab.
+async function forAlap({ type, account: who, notes, gone, back, close: isDone }, answer) {
   try {
-    if (!account) throw new Error("No key");
-    store.start(account);
-    alap(type === "read all" ? { type: "backup", notes: await store.list(), gone: store.deleted() } : { type: "backup", count: await store.bringBack(notes) });
+    if (!who?.key || !who.owner) throw new Error("No key");
+    let count = 0;
+    if (type === "bring back") count = await store.bringBack(who, notes);
+    if (type === "meet") {
+      count = await store.bringBack(who, back ?? []);
+      await store.meet(who, { notes, gone });
+    }
+    answer({ type: "backup", count, ...(type !== "bring back" && await store.everything(who)) });
+    if (isDone && !inCall) setTimeout(() => window.close(), 300);
   } catch (error) {
     console.error(error);
-    alap({ type: "backup", problem: true });
+    answer({ type: "backup", problem: true });
   }
-  store.forget();
 }
+const FOR_ALAP = ["read all", "bring back", "meet"];
 
 function hear({ origin, source, data }) {
   if (source !== parent || !isAlap(origin)) return;
   alap = (message) => parent.postMessage(message, origin);
   if (data.type === "call") besideCall(data);
-  else if (data.type === "read all" || data.type === "bring back") forBackup(data);
+  else if (FOR_ALAP.includes(data.type)) forAlap(data, alap);
   else if (data.type === "theme") drawTheme(data.theme);
   else if (data.type === "focus" && !isPhone) editor?.commands.focus();
   else if (data.type === "names" && call) {
@@ -440,6 +447,16 @@ $("logout").onclick = async () => {
 if (inCall) {
   addEventListener("message", hear);
   parent.postMessage({ type: "ready" }, "*"); // says nothing about you, so everyone may hear it
+} else if (window.opener) {
+  const from = window.opener;
+  addEventListener("message", ({ source, origin, data }) => {
+    if (source === from && isAlap(origin) && FOR_ALAP.includes(data.type)) forAlap(data, (message) => from.postMessage(message, origin));
+  });
+  from.postMessage({ type: "ready" }, "*");
+}
+
+if (inCall) {
+  // Alap tells us what to show.
 } else if (import.meta.env.DEV && location.search === "?loading") {
   drawTheme(); // only to look at the loading screen
 } else if (import.meta.env.DEV) {

@@ -256,6 +256,24 @@ test("Alap reads the notes for a backup and brings them back, and a newer one st
   expect((await ask({ type: "read all" })).gone).toHaveLength(1);
 });
 
+test("Alap opens this app in a tab, and both have the same notes after that", async ({ context }) => {
+  const [alap] = await beside(context);
+  await alap.evaluate((letters) => call(letters), [...keyFor("Asha")]);
+  const own = await open(context);
+  await words(own).click();
+  await own.keyboard.type("Written in the app");
+  await saved(own).toBe(1);
+  const [tab] = await Promise.all([alap.waitForEvent("popup"), alap.evaluate(() => { window.tab = window.open("http://localhost:5192"); heard.length = 0; })]);
+  await expect.poll(() => alap.evaluate(() => heard.some(({ type }) => type === "ready"))).toBe(true);
+  const from = { doc: { type: "doc", content: [{ type: "paragraph" }] }, title: "From a call", text: "From a call", made: 1, changed: 2, call: null };
+  await alap.evaluate((notes) => tab.postMessage({ type: "meet", account, notes, gone: ["old"], close: true }, "http://localhost:5192"), [{ id: "one", ...from }, { id: "old", ...from }]);
+  await expect.poll(() => tab.isClosed()).toBe(true);
+  const { notes, gone } = await alap.evaluate(() => heard.find(({ type }) => type === "backup"));
+  expect(notes.map(({ text }) => text.trim()).sort()).toEqual(["From a call", "Written in the app"]);
+  expect(gone).toEqual(["old"]);
+  await expect(own.locator("#list li", { hasText: "From a call" })).toHaveCount(1);
+});
+
 test("without a key, Alap hears that the notes are not saved", async ({ context }) => {
   const [alap, notes] = await beside(context);
   await alap.evaluate(() => tell({ type: "call", room: "abc-defg-hij", names: [], at: Date.now(), account: null }));
